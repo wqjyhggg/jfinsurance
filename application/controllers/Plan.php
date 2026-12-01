@@ -768,9 +768,11 @@ class Plan extends MY_Controller {
         $plan = $this->plan_model->update($plan_id, array('claim_flag' => 1));
         // $this->error['error_claim'] = "Warning: The insured(s) have had previous claim(s). Please check the policy eligibility and any pre-existing conditions with insured(s). " . $customer['firstname'] . " " . $customer['lastname'] . "(" . $customer['birthday'] . ")";
       } else /* if (($claim_amount > 2000) || ($case_amount > 2000)) */ {
-        $plan = $this->plan_model->update($plan_id, array('claim_flag' => 2));
-        $this->error['error_claim'] = 'The insured may have a previous claim that is affecting the policy issuance or renewal. Please contact JF staff for further assistance 905-707-1512';
-        break;
+        if ($plan["claim_allow_by"] < 1) {
+          $plan = $this->plan_model->update($plan_id, array('claim_flag' => 2));
+          $this->error['error_claim'] = 'The insured may have a previous claim that is affecting the policy issuance or renewal. Please contact JF staff for further assistance 905-707-1512';
+          break;
+        }
       }
       // $vrecords = $this->plan_model->verify_customer_block($customer['firstname'], $customer['lastname'], $customer['birthday']);
       // if (($vrecords['status'] == 'OK') && ($vrecords['isblocked'] == 1))  {
