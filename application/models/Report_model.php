@@ -692,7 +692,12 @@ class Report_model extends CI_Model
 								}
 							} else if ($plan["last_status_id"] == 5) {	// Canceled Plan, just need monthly payment records and cancel record
 								if ($plan_history["last_status_id"] == 5) { // Cancel
-									$plan_history["premium"] = ($refund_amount - $admin_fee) * -1;
+                  if ($plan_history["status_id"] == 8) { // Adjust
+                    $plan_history["total_premium"] *= -1;
+                    $plan_history["premium"] = ($refund_amount - $admin_fee) * -1;
+                  } else {
+                    $plan_history["premium"] = ($refund_amount - $admin_fee);
+                  }
 									$report_list[] = $plan_history;
 								}
 							} else if ($plan["last_status_id"] == 6) {	// Refund Plan, just need monthly payment records and last adjust(8) and refund record
@@ -1025,7 +1030,7 @@ class Report_model extends CI_Model
     $sql .= "	pl.effective_date,";
     $sql .= "	pl.expiry_date,";
     $sql .= "	pl.totaldays AS total_days,";
-    $sql .= " IF(pl.monthlypay=1 AND pa2.admin_fee>0, pa2.amount - pa2.admin_fee, pa2.amount + pa2.admin_fee) AS premium,";
+    $sql .= " IF(pl.monthlypay=1 AND pa2.admin_fee>0, pa2.amount - pa2.admin_fee, IF(pa2.amount < 0, pa2.amount - pa2.admin_fee, pa2.amount + pa2.admin_fee)) AS premium,";
     $sql .= "	pa2.ispaid AS premiumispaid,";
     $sql .= "	pa2.premium_payment_id as ppremium_payment_id,";
     $sql .= "	pa.rate,";

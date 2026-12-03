@@ -3801,7 +3801,7 @@ class Plan extends MY_Controller {
     }
     if ($sendfrenchemail) {
       // Check is Quebec customer or not
-      if ($plan['province2'] != 'QC') {
+      if (($plan['province2'] != 'QC') || (($plan["status_id"] != Plan_model::PAID) && ($plan["status_id"] != Plan_model::SOLD))) {
         // Not in Quebec, do nothing
         return;
       }

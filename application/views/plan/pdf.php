@@ -384,14 +384,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
     <?php } ?>
     <!-- End Family Member -->
-    <?php if ($user['user_group_id'] < 100) { ?>
     <div class="row">
       <div class="col-sm-12 nopm special-note">
         <h4 style="border-bottom:1px solid #777;"><?php echo $this->lang->line("Special Note"); ?></h4>
       </div>
     </div>
     <?php echo $special_note; ?>
-    <?php } ?>
     <!--/div-->
     <!-- end p-detail -->
     <!--/div-->
