@@ -696,8 +696,7 @@ class Report_model extends CI_Model
                     $plan_history["total_premium"] *= -1;
                     $plan_history["premium"] = ($refund_amount - $admin_fee) * -1;
                   } else if ($plan_history["status_id"] == 5) { // cancel
-                    $plan_history["total_premium"] *= -1;
-                    $plan_history["premium"] = ($refund_amount - $admin_fee);
+                    $plan_history["premium"] = ($refund_amount - $admin_fee) * -1;
                   } else {
                     $plan_history["premium"] = ($refund_amount - $admin_fee);
                   }
