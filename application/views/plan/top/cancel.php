@@ -75,7 +75,6 @@ defined ( 'BASEPATH' ) or exit ( 'No direct script access allowed' );
 		<div class="row">
 			<div class="col-sm-12 nopadding">
 			<p>
-				Please find enclosed a cheque with the amount stated for "Total Refund".<br />
 				By accepting this refund, <b>JF Insurance Agency Group Inc.</b> will no longer be liable for any claims on this policy.
 			</p>
 		</div>
