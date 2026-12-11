@@ -1048,6 +1048,7 @@ if ($Agree != "Agree") {
             </div>
           </div><!--/x_content end-->
         </div><!--x_panel-->
+        <?php if ($plan["status_id"] == Plan_model::REFUND) { ?>
         <!-- Pop Section -->
        	<div class="row">
 					<div class="popRefund" id="popRdiv" style="display:none;">
@@ -1068,6 +1069,7 @@ if ($Agree != "Agree") {
 					</script>
 				</div>
         <!-- Pop Section -->
+        <?php } ?>
 			</div>
 		</div>
 	<?php } ?>

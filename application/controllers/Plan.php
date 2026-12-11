@@ -1808,6 +1808,10 @@ class Plan extends MY_Controller {
       if (!empty($plan) && !empty($plan['status_id']) && !empty($plan['plan_id']) && ($plan['status_id'] >= 2) && ($data['user_group_id'] > 100)) {
         $data['no_change'] = 1;
       }
+
+      if (!empty($plan) && !empty($plan['status_id']) && ($plan['status_id'] == Plan_model::REFUND)) {
+        $data['popRefund'] = $this->load->view('plan/refund_addr', $data, TRUE);
+      }
       $this->load->common('plan/top/form', $data);
     } else {
       if (!empty($plan) && !empty($plan['status_id']) && ($plan['status_id'] > 1) && ($beuser['user_group_id'] > 100)) {
@@ -3631,7 +3635,19 @@ class Plan extends MY_Controller {
 
     if (empty($sekey)) {
       if (($data['plan']['product_short'] == 'TOP') || ($data['plan']['product_short'] == 'TOPN')) {
+        $this->load->model('customer_model');
         $data['toppackagename'] = $this->toppackagename;
+        $data['firstname'] = '';
+        if ($customer = $this->customer_model->get_customer_by_id($plan['customer_id'])) {
+          $data['firstname'] = empty($customer['firstname'])?'':$customer['firstname'];
+        }
+        $data['suite_number'] = $plan['suite_number'];
+        $data['street_name'] = $plan['street_name'];
+        $data['street_number'] = $plan['street_number'];
+        $data['city'] = $plan['city'];
+        $data['province2'] = $plan['province2'];
+        $data['postcode'] = $plan['postcode'];
+        $data['popRefund'] = $this->load->view('plan/refund_addr', $data, TRUE);
         $this->load->common('plan/top/detail', $data);
       } else {
         $this->load->model('customer_model');

@@ -659,7 +659,7 @@ if ($Agree != "Agree") {
 			<div class="x_panel">
 				<div class="x_title">
 					<h2><?php echo $this->lang->line("Policy History"); ?><small></small></h2>
-          <?php if ($plan["status_id"] == Plan_model::REFUND) { ?>
+          <?php if (($plan["status_id"] == Plan_model::REFUND) && ($beuser['user_group_id'] < 100)) { ?>
           <div>
             &nbsp;&nbsp;&nbsp;&nbsp;<a id="popRefund"><span class="btn btn-info" style='color:#fff;'><?php echo $this->lang->line("Refund Letter"); ?></span></a>
           </div>
@@ -737,6 +737,7 @@ if ($Agree != "Agree") {
 				<!--/x_content end-->
 			</div>
 			<!--x_panel-->
+      <?php if ($plan["status_id"] == Plan_model::REFUND) { ?>
       <!-- Pop Section -->
       <div class="row">
         <div class="popRefund" id="popRdiv" style="display:none;">
@@ -757,6 +758,7 @@ if ($Agree != "Agree") {
         </script>
       </div>
       <!-- Pop Section -->
+    	<?php } ?>
 		</div>
 	</div>
 	<?php } ?>
