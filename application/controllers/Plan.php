@@ -741,7 +741,7 @@ class Plan extends MY_Controller {
     return empty($this->error);
   }
 
-  function verify_claims($plan_id)
+  function verify_claims($plan_id, $beuser)
   {
     $plan = $this->plan_model->get_plan_by_id($plan_id);
 
@@ -750,6 +750,7 @@ class Plan extends MY_Controller {
 
     $customers = $this->plan_model->get_plan_customers_by_id($plan_id);
     foreach ($customers as $customer) {
+      if (0) { // Switch to 1 on product XXXXXXXXXXXXXXXXXXXXXXXXX
       $vrecords = $this->plan_model->verify_customer($customer['firstname'], $customer['lastname'], $customer['birthday']);
       $claim_amount = 0;
       $case_amount = 0;
@@ -774,19 +775,38 @@ class Plan extends MY_Controller {
           break;
         }
       }
-      // $vrecords = $this->plan_model->verify_customer_block($customer['firstname'], $customer['lastname'], $customer['birthday']);
-      // if (($vrecords['status'] == 'OK') && ($vrecords['isblocked'] == 1))  {
-      //   $this->plan_model->update($plan_id, array('claim_flag' => 2));
-      //   $new_claim_flag = 2;
-      //   $this->error['error_claim'] = 'The insured ('.$customer['firstname'].' '.$customer['lastname'].'; dob:'.$customer['birthday'].') is blocked the policy issuance or renewal. Please contact JF staff for further assistance 905-707-1512';
-      //   break;
-      // }
+      } else {
+      $vrecords = $this->plan_model->verify_customer_block($customer['firstname'], $customer['lastname'], $customer['birthday']);
+      if ($vrecords['status'] == 'OK') {
+        if ($new_claim_flag < intval($vrecords['isblocked']))  {
+          $new_claim_flag = intval($vrecords['isblocked']);
+          $this->plan_model->update($plan_id, array('claim_flag' => $new_claim_flag));
+          if ($new_claim_flag == 2) {
+            // $this->error['error_claim'] = 'The insured ('.$customer['firstname'].' '.$customer['lastname'].'; dob:'.$customer['birthday'].') is blocked the policy issuance or renewal. Please contact JF staff for further assistance 905-707-1512';
+            break;
+          }
+        }
+      }
+      }
     }
+    if (0) { // Switch to 1 on product XXXXXXXXXXXXXXXXXXXXXXXXX
     if (($old_claim_flag == 2) && ($new_claim_flag == 0)) {
       // Unblocked
       $this->plan_model->update($plan_id, array('claim_flag' => 0));
     }
-    return;
+    } else { //XXXXXXXXXXXXXXX
+      if ($new_claim_flag == 1) {
+        // Blocked with condition
+        $this->error['error_claim'] = 'The insured may have a previous claim that is affecting the policy issuance or renewal. Please contact JF staff for further assistance 905-707-1512';
+        if ($beuser["user_group_id"] < 100) {
+          $this->error['error_claim'] = 'The insured may have a previous claim that is on blocking with condition.';
+        }
+      } else if ($new_claim_flag == 2) {
+        // Blocked with condition
+        $this->error['error_claim'] = 'The insured may have a previous claim that is affecting the policy issuance or renewal. Please contact JF staff for further assistance 905-707-1512';
+      }
+    }
+    }
   }
 
   function form($plan = array())
@@ -920,7 +940,7 @@ class Plan extends MY_Controller {
       }
       if (empty($this->error)) {
         if ($plan_id) {
-          $this->verify_claims($plan_id);
+          $this->verify_claims($plan_id, $beuser);
         }
       }
       if (empty($this->error)) {
@@ -967,7 +987,7 @@ class Plan extends MY_Controller {
       $plan = $this->plan_model->get_plan_by_id($data['plan_id']);
     }
     if ($plan && isset($plan['status_id']) && ($plan['status_id'] == 1)) {
-      $this->verify_claims($data['plan_id']);
+      $this->verify_claims($data['plan_id'], $beuser);
       $plan = $this->plan_model->get_plan_by_id($data['plan_id']);
       if (!empty($this->error['error_claim'])) {
         $data["error_claim"] = $this->error["error_claim"];
