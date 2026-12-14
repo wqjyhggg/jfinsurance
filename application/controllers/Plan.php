@@ -806,7 +806,6 @@ class Plan extends MY_Controller {
         $this->error['error_claim'] = 'The insured may have a previous claim that is affecting the policy issuance or renewal. Please contact JF staff for further assistance 905-707-1512';
       }
     }
-    }
   }
 
   function form($plan = array())
