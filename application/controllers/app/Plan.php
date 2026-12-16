@@ -620,8 +620,17 @@ class Plan extends CI_Controller
 					);
 					$this->log_model->activity('payment', $para, $user);
           // If in Quebec, send French version package
+          $sendfrench = 0;
           if (($plan["province2"] == "QC") && in_array($plan["product_short"], $this->french_plan)) {
-            $this->sendpackage(1, $user, $plan_id);
+            $sendfrench = 1;
+            $this->sendpackage(1, $user, $plan_id, $sendfrench);
+          }
+          if (in_array($plan["product_short"], $this->with_price_plan)) {
+            $this->sendpackage(1, $user, $plan_id, $sendfrench, array('withlogo' => 1, 'withprice' => 1));
+          } else if (in_array($plan["product_short"], $this->without_price_plan)) {
+            $this->sendpackage(1, $user, $plan_id, $sendfrench, array('withlogo' => 1, 'withprice' => 0));
+          } else if ($sendfrench) {
+            $this->sendpackage(1, $user, $plan_id, $sendfrench);
           }
 					$rmessage = "Paid Success";
         } else {
@@ -2349,7 +2358,7 @@ class Plan extends CI_Controller
   }
 
   // send package
-  public function sendpackage() {
+  public function sendpackage($islocal=0, $user=array(), $plan_id=0, $sendfrench=0, $para=array()) {
     $this->error = "";
     $this->load->model("app_model");
     $this->load->model("user_model");
@@ -2357,7 +2366,9 @@ class Plan extends CI_Controller
     $this->lang->load('message');
     $this->lang->load('message', 'english');
 
-    $user = $this->app_model->check_token($this->input->post("token"));
+    if (empty($islocal)) {
+      $user = $this->app_model->check_token($this->input->post("token"));
+    }
 
     if (empty($user)) {
       if (empty($this->error)) {
@@ -2373,7 +2384,9 @@ class Plan extends CI_Controller
       }
     }
 
-    $plan_id = $this->input->post("plan_id");
+    if (empty($islocal)) {
+      $plan_id = $this->input->post("plan_id");
+    }
 		if (empty($plan_id)) {
       return $this->app_model->return_error("Unknown plan");
 		}
@@ -2403,14 +2416,23 @@ class Plan extends CI_Controller
 		}
 		$data['pdf_enable'] = empty($beuser['pdf_product']) ? array() : json_decode($beuser['pdf_product']);
 		$data['emailaddr'] = $plan['contact_email'];
-    $data['withlogo'] = isset($post['withlogo'])?$post['withlogo']:1;
-    $data['withprice'] = isset($post['withprice'])?$post['withprice']:1;
+    if (empty($islocal)) {
+      $data['withlogo'] = isset($post['withlogo'])?$post['withlogo']:1;
+      $data['withprice'] = isset($post['withprice'])?$post['withprice']:1;
+    } else {
+      $data['withlogo'] = isset($para['withlogo'])?$para['withlogo']:1;
+      $data['withprice'] = isset($para['withprice'])?$para['withprice']:1;
+    }
     $disablePriceArr = array(4968,4942,2151,2626,4258,798,339,3698,3799);
     if (in_array($beuser['user_id'], $disablePriceArr)) {
       $data['withprice'] = 0;
     }
 
-    $data['sendfrench'] = isset($post['sendfrench'])?$post['sendfrench']:0;
+    if (empty($islocal)) {
+      $data['sendfrench'] = isset($post['sendfrench'])?$post['sendfrench']:0;
+    } else {
+      $data['sendfrench'] = isset($para['sendfrench'])?$para['sendfrench']:0;
+    }
     $emailaddr = isset($post['emailaddr'])?$post['emailaddr']:"";
     if (!empty($emailaddr)) {
       $data['emailaddr'] = $emailaddr;

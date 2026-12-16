@@ -20,7 +20,9 @@ class Plan extends MY_Controller {
     'optional_plan' => "Optional plan",
   );
   public $french_plan = array("JES", "JESP", "JFS", "TOP", "JFPL", "JFGD", "JFOS", "JFVTC", "JFR");
-
+  
+  public $with_price_plan = array("JFR", "JFVTC", "TOP", "TOPN");
+  public $without_price_plan = array("JES", "JFE", "JFGD", "JFOS", "JFP", "JFPL", "JFS", "JFSL", "JUS", "NUS", "TCS");
 
   /**
    * Index Page for this controller.
@@ -2535,8 +2537,16 @@ class Plan extends MY_Controller {
             );
             $this->log_model->activity('payment', $para);
             // If in Quebec, send French version package
+            $sendfrench = 0;
             if (($plan["province2"] == "QC") && in_array($plan["product_short"], $this->french_plan)) {
-              $this->sendpackage($plan_id, 1);
+              $sendfrench = 1;
+            }
+            if (in_array($plan["product_short"], $this->with_price_plan)) {
+              $this->sendpackage($plan_id, $sendfrench, array('withlogo' => 1, 'withprice' => 1));
+            } else if (in_array($plan["product_short"], $this->without_price_plan)) {
+              $this->sendpackage($plan_id, $sendfrench, array('withlogo' => 1, 'withprice' => 0));
+            } else if ($sendfrench) {
+              $this->sendpackage($plan_id, $sendfrench);
             }
           } else {
             $payinfo = "Credit Card: " . substr($card_number, 0, 5) . "xxx" . substr($card_number, -4) . " " . $card_name .  " " . $expiry_month . "/" . $expiry_year;
@@ -2745,8 +2755,16 @@ class Plan extends MY_Controller {
     );
     $this->log_model->activity('plan', $para);
     // If in Quebec, send French version package
+    $sendfrench = 0;
     if (($plan["province2"] == "QC") && in_array($plan["product_short"], $this->french_plan)) {
-      $this->sendpackage($plan_id, 1);
+      $sendfrench = 1;
+    }
+    if (in_array($plan["product_short"], $this->with_price_plan)) {
+      $this->sendpackage($plan_id, $sendfrench, array('withlogo' => 1, 'withprice' => 1));
+    } else if (in_array($plan["product_short"], $this->without_price_plan)) {
+      $this->sendpackage($plan_id, $sendfrench, array('withlogo' => 1, 'withprice' => 0));
+    } else if ($sendfrench) {
+      $this->sendpackage($plan_id, $sendfrench);
     }
   }
 
@@ -2898,8 +2916,16 @@ class Plan extends MY_Controller {
     );
     $this->log_model->activity('plan', $para);
     // If in Quebec, send French version package
+    $sendfrench = 0;
     if (($plan["province2"] == "QC") && in_array($plan["product_short"], $this->french_plan)) {
-      $this->sendpackage($plan_id, 1);
+      $sendfrench = 1;
+    }
+    if (in_array($plan["product_short"], $this->with_price_plan)) {
+      $this->sendpackage($plan_id, $sendfrench, array('withlogo' => 1, 'withprice' => 1));
+    } else if (in_array($plan["product_short"], $this->without_price_plan)) {
+      $this->sendpackage($plan_id, $sendfrench, array('withlogo' => 1, 'withprice' => 0));
+    } else if ($sendfrench) {
+      $this->sendpackage($plan_id, $sendfrench);
     }
   }
 
@@ -3102,8 +3128,16 @@ class Plan extends MY_Controller {
       log_message('debug', "snappay return: can not find policy");
       redirect('user/login');
     }
+    $sendfrench = 0;
     if (($plan["province2"] == "QC") && in_array($plan["product_short"], $this->french_plan)) {
-      $this->sendpackage($plan_id, 1);
+      $sendfrench = 1;
+    }
+    if (in_array($plan["product_short"], $this->with_price_plan)) {
+      $this->sendpackage($plan_id, $sendfrench, array('withlogo' => 1, 'withprice' => 1));
+    } else if (in_array($plan["product_short"], $this->without_price_plan)) {
+      $this->sendpackage($plan_id, $sendfrench, array('withlogo' => 1, 'withprice' => 0));
+    } else if ($sendfrench) {
+      $this->sendpackage($plan_id, $sendfrench);
     }
     return $this->detail($plan_id, $sekey);
   }
@@ -3818,7 +3852,7 @@ class Plan extends MY_Controller {
     die("Unknown Plan ID");
   }
 
-  public function sendpackage($plan_id = 0, $sendfrenchemail = 0)
+  public function sendpackage($plan_id = 0, $sendfrenchemail = 0, $para = array())
   {
     $beuser = $this->func_model->verify_login(TRUE);
     $this->load->model('plan_model');
@@ -3858,12 +3892,17 @@ class Plan extends MY_Controller {
       $data['disable_price'] = true;
     }
 
-    if ($this->input->post() || $sendfrenchemail) {
+    if ($this->input->post()) {
+      $post = $this->input->post();
+    } else if ($para) {
+      $post = $para;
+    }
+    if ($post || $sendfrenchemail) {
       $emailaddr = $this->input->post('emailaddr');
       $withbatch = 0;
       if ($beuser['user_group_id'] < 100) {
-        $data['withlogo'] = $this->input->post('withlogo');
-        $data['withprice'] = $this->input->post('withprice');
+        $data['withlogo'] = isset($post['withlogo'])?$post['withlogo']:0;
+        $data['withprice'] = isset($post['withprice'])?$post['withprice']:0;
         $withbatch = $this->input->post('withbatch');
       } else {
         $data['withlogo'] = 1;
