@@ -890,16 +890,16 @@ class Cron extends MY_Controller {
     if ($day == 1) {
       $day = 0;
       // Next month
-      $start_dt1 = date("Y-m-d", strtotime(date('m', strtotime('+1 month')).'/01/'.date('Y').' 00:00:00'));
-      $end_dt1 = date("Y-m-d", strtotime(date('m', strtotime('+2 month')).'/01/'.date('Y').' 00:00:00'));
+      $start_dt1 = date("Y-m-d", strtotime('first day of next month'));
+      $end_dt1 = date("Y-m-d", strtotime('first day of +2 month'));
       // 16 to month end
       $start_dt2 = date("Y-m-16");
       $end_dt2 = $start_dt1;
     } else if ($day == 16) {
       $day = 1;
       // Next month 1-15
-      $start_dt2 = date("Y-m-d", strtotime(date('m', strtotime('+1 month')).'/01/'.date('Y').' 00:00:00'));
-      $end_dt2 = date("Y-m-d", strtotime(date('m', strtotime('+1 month')).'/16/'.date('Y').' 00:00:00'));
+      $start_dt2 = date("Y-m-d", strtotime('first day of next month'));
+      $end_dt2 = date("Y-m-16", strtotime('first day of next month'));
       // Not use any more, for safe
       $start_dt1 = $start_dt2;
       $end_dt1 = $end_dt2;
