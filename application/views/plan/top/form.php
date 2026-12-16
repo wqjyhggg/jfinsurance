@@ -292,7 +292,7 @@ if ($Agree != "Agree") {
                             </div>
                           </div>
                         </div>
-                        <?php if ($do_user_id > 0) { ?>
+                        <?php if (0 && ($do_user_id > 0)) { ?>
                         <?php if ($user_group_id < 100) { /* if (0 && ($user_group_id < 100)) */ ?>
                           <div class="row">
                             <div class="col-sm-12">
