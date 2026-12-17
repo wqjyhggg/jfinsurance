@@ -1032,7 +1032,7 @@ class Report_model extends CI_Model
     $sql .= "	pl.effective_date,";
     $sql .= "	pl.expiry_date,";
     $sql .= "	pl.totaldays AS total_days,";
-    $sql .= " IF(pl.monthlypay=1 AND pa2.admin_fee>0, pa2.amount - pa2.admin_fee, IF(pa2.amount < 0, pa2.amount - pa2.admin_fee, pa2.amount + pa2.admin_fee)) AS premium,";
+    $sql .= " IF(pl.monthlypay=1, IF(pa2.admin_fee>0, pa2.amount - pa2.admin_fee, IF(pa2.amount < 0, pa2.amount - pa2.admin_fee, pa2.amount + pa2.admin_fee)), IF(pa2.admin_fee>0, pa2.amount - pa2.admin_fee, pa2.amount + pa2.admin_fee)) AS premium,";
     $sql .= "	pa2.ispaid AS premiumispaid,";
     $sql .= "	pa2.premium_payment_id as ppremium_payment_id,";
     $sql .= "	pa.rate,";
