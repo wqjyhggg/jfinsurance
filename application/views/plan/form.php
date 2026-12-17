@@ -365,7 +365,7 @@ if ($Agree != "Agree") {
 							</div>
 						</div>
 					</div>
-					<?php if (($stable_condition == 1) && ($do_user_id > 0)) { ?>
+					<?php if (($stable_condition == 2) && ($do_user_id > 0)) { ?>
 					<?php if ($user_group_id < 100) {  /* if (0 && ($user_group_id < 100)) */ ?>
 					<div class="row">
 						<div class="col-sm-12">
@@ -388,6 +388,8 @@ if ($Agree != "Agree") {
 						</div>
 					</div>
 					<?php } ?>
+					<?php } else {?>
+          <input type='hidden' name='claim_allow_by' id='claim_allow_by' value='0'>
 					<?php } ?>
 					<?php } ?>
 

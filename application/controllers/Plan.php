@@ -1797,9 +1797,11 @@ class Plan extends MY_Controller {
     );
 
     $data['do_user_id'] = 0;
-    $douser = $this->session->userdata('user');
-    if ($douser) {
-      $data['do_user_id'] = $douser['user_id'];
+    if (!in_array($data['product_short'], array("JES","JESP","JFE","JFGD","JFP","JFPL","BHS","TCS"))) {
+      $douser = $this->session->userdata('user');
+      if ($douser) {
+        $data['do_user_id'] = $douser['user_id'];
+      }
     }
     if (isset($data['error_claim'])) {
       $data['next_url'] = '';
@@ -3244,8 +3246,10 @@ class Plan extends MY_Controller {
     if (empty($plan)) {
       redirect('user/login');
     }
-    if (($plan['claim_flag'] > 1) && ($plan['claim_allow_by'] < 1)) {
-      redirect('plan/edit/'.$plan_id);
+    if ($plan['claim_flag'] > 0) {
+      if (($plan['claim_flag'] > 1) || ($plan['claim_allow_by'] < 1)) {
+        redirect('plan/edit/'.$plan_id);
+      }
     }
     if (empty($sekey)) {
       $beuser = $this->func_model->verify_login(TRUE, TRUE);
