@@ -311,7 +311,7 @@ if ($Agree != "Agree") {
 					 	</div>
 					</div><br />
 
-					<?php if (!empty($plan) && !empty($plan['monthlypay'])) { ?>
+					<?php if (!empty($plan) && !empty($plan['monthlypay']) && !empty($monthly_data)) { ?>
 					<div class="row">
 						<div class="col-sm-12">
 							<fieldset>
@@ -365,7 +365,7 @@ if ($Agree != "Agree") {
 							</div>
 						</div>
 					</div>
-					<?php if (0 && ($do_user_id > 0)) { ?>
+					<?php if (($stable_condition == 1) && ($do_user_id > 0)) { ?>
 					<?php if ($user_group_id < 100) {  /* if (0 && ($user_group_id < 100)) */ ?>
 					<div class="row">
 						<div class="col-sm-12">
