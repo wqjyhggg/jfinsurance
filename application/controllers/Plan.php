@@ -4614,7 +4614,8 @@ class Plan extends MY_Controller {
         $dt['pay_mothed'] = 'Cheque';
         $dt['added'] = date('c');
         $dt['ispaid'] = 0;
-        $dt['note'] = "Cancel at " . $dt['added'] . " amount: " . $refund_amount . " admin fee: " . ($admin_fee + $added_admin_fee);
+        // $dt['note'] = "Cancel at " . $dt['added'] . " amount: " . $refund_amount . " admin fee: " . ($admin_fee + $added_admin_fee);
+        $dt['note'] = "Cancel at " . $dt['added'] . " amount: " . ($refund_amount + $admin_fee + $added_admin_fee);
 
         $commission_rate = $this->product_model->get_commission_rate($plan['product_short'], $plan['user_id']);
         if ((($plan['product_short'] == 'TOP') || ($plan['product_short'] == 'TOPN')) && ($plan['totalyears'] > 60)) {
