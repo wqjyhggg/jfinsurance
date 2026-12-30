@@ -91,6 +91,22 @@ class Product extends MY_Controller {
 	function getpremium() {
 		$beuser = $this->func_model->verify_login(TRUE, TRUE); 
 		$this->load->model('product_model');
+		$this->load->model('plan_model');
+    $error_claim = $this->plan_model->verify_claims($data['plan_id'], $beuser);
+    if ($error_claim) {
+			$data = array('status' => 'OK', 'premiumarr' => array(
+        'dailyrate' => 0, 
+        'deductible_amount' => 0, 
+        'force_deductable' => 0, 
+        'message' => $error_claim, 
+        'premium' => 0, 
+        'sum_insured' => 0, 
+        'totaldays' => 0, 
+        'totalyears' => 0));
+      header('Content-Type: application/json');
+      echo json_encode($data);
+      exit(0);
+    }
 		$para = array(
 			'status_id' => $this->input->post_get('status_id'),
 			'plan_id' => $this->input->post_get('plan_id'),

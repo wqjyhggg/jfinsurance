@@ -62,7 +62,75 @@ class Plan_model extends CI_Model {
 		$sql = "SELECT * FROM customer WHERE plan_id='" . (int)$plan_id . "'";
 		return $this->db->query($sql)->result_array();
 	}
-	
+
+  public function verify_claims($plan_id, $beuser) {
+    $plan = $this->get_plan_by_id($plan_id);
+
+    $old_claim_flag = $plan['claim_flag'];
+    $new_claim_flag = 0;
+    $error_msg = "";
+
+    $customers = $this->get_plan_customers_by_id($plan_id);
+    foreach ($customers as $customer) {
+      if (0) { // Switch to 1 on product XXXXXXXXXXXXXXXXXXXXXXXXX
+        $vrecords = $this->verify_customer($customer['firstname'], $customer['lastname'], $customer['birthday']);
+        $claim_amount = 0;
+        $case_amount = 0;
+        if ($vrecords['status'] == 'OK') {
+          foreach ($vrecords['cases'] as $case) {
+            $case_amount += (float)$case['amount'];
+          }
+          foreach ($vrecords['claims'] as $claim) {
+            $claim_amount += (float)$claim['amount'];
+          }
+        }
+        if (empty($claim_amount) && empty($case_amount)) {
+          // continue check next customer
+          continue;
+        } else if (($claim_amount <= 2500) && ($case_amount <= 2500)) {
+          $plan = $this->update($plan_id, array('claim_flag' => 1));
+          // $error_msg = "Warning: The insured(s) have had previous claim(s). Please check the policy eligibility and any pre-existing conditions with insured(s). " . $customer['firstname'] . " " . $customer['lastname'] . "(" . $customer['birthday'] . ")";
+        } else /* if (($claim_amount > 2500) || ($case_amount > 2500)) */ {
+          if ($plan["claim_allow_by"] < 1) {
+            $plan = $this->update($plan_id, array('claim_flag' => 2));
+            $error_msg = 'The insured may have a previous claim that is affecting the policy issuance or renewal. Please contact JF staff for further assistance 905-707-1512';
+            break;
+          }
+        }
+      } else {
+        $vrecords = $this->verify_customer_block($customer['firstname'], $customer['lastname'], $customer['birthday']);
+        if ($vrecords['status'] == 'OK') {
+          if ($new_claim_flag < intval($vrecords['isblocked']))  {
+            $new_claim_flag = intval($vrecords['isblocked']);
+            $this->update($plan_id, array('claim_flag' => $new_claim_flag));
+            if ($new_claim_flag == 2) {
+              // $error_msg = 'The insured ('.$customer['firstname'].' '.$customer['lastname'].'; dob:'.$customer['birthday'].') is blocked the policy issuance or renewal. Please contact JF staff for further assistance 905-707-1512';
+              break;
+            }
+          }
+        }
+      }
+    }
+    if (0) { // Switch to 1 on product XXXXXXXXXXXXXXXXXXXXXXXXX
+      if (($old_claim_flag == 2) && ($new_claim_flag == 0)) {
+        // Unblocked
+        $this->update($plan_id, array('claim_flag' => 0));
+      }
+    } else { //XXXXXXXXXXXXXXX
+      if ($new_claim_flag == 1) {
+        // Blocked with condition
+        $error_msg = 'The insured may have a previous claim that is affecting the policy issuance or renewal. Please contact JF staff for further assistance 905-707-1512';
+        if ($beuser["user_group_id"] < 100) {
+          $error_msg = 'The insured may have a previous claim that is on blocking with condition.';
+        }
+      } else if ($new_claim_flag == 2) {
+        // Blocked with condition
+        $error_msg = 'The insured may have a previous claim that is affecting the policy issuance or renewal. Please contact JF staff for further assistance 905-707-1512';
+      }
+    }
+    return $error_msg;
+  }
+
 	/**
 	 * Get Customer Claim status
 	 * 
